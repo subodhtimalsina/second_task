@@ -140,6 +140,22 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Future<void> editPost(Post post, User user) async {
+    final updatedTitle = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(
+        builder: (context) =>
+            PostDetailsScreen(post: post, user: user, startEditing: true),
+      ),
+    );
+
+    if (updatedTitle != null && mounted) {
+      setState(() {
+        updatedTitles[post.id] = updatedTitle;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -190,6 +206,24 @@ class _HomeScreenState extends State<HomeScreen> {
                   return PostCard(
                     post: post,
                     user: user,
+
+                    // Use edited title if one exists.
+                    displayTitle: updatedTitles[post.id] ?? post.title,
+
+                    isLiked: isLiked,
+
+                    onLikePressed: () {
+                      toggleLike(post.id);
+                    },
+
+                    onTap: () {
+                      openPostDetails(post, user);
+                    },
+
+                    onEditPressed: () {
+                      editPost(post, user);
+                    },
+
                     onDeletePressed: () async {
                       final confirm = await showDialog<bool>(
                         context: context,
@@ -214,19 +248,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       if (confirm == true) {
                         deletePost(post);
                       }
-                    },
-
-                    // Use edited title if one exists.
-                    displayTitle: updatedTitles[post.id] ?? post.title,
-
-                    isLiked: isLiked,
-
-                    onLikePressed: () {
-                      toggleLike(post.id);
-                    },
-
-                    onTap: () {
-                      openPostDetails(post, user);
                     },
                   );
                 },

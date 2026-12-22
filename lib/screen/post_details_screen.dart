@@ -9,8 +9,14 @@ import '../service/api_service.dart';
 class PostDetailsScreen extends StatefulWidget {
   final Post post;
   final User user;
+  final bool startEditing;
 
-  const PostDetailsScreen({super.key, required this.post, required this.user});
+  const PostDetailsScreen({
+    super.key,
+    required this.post,
+    required this.user,
+    this.startEditing = false,
+  });
 
   @override
   State<PostDetailsScreen> createState() => _PostDetailsScreenState();
@@ -36,6 +42,8 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
 
     currentTitle = widget.post.title;
     titleController.text = currentTitle;
+
+    isEditing = widget.startEditing;
 
     futureComments = apiService.fetchComments(widget.post.id);
   }
